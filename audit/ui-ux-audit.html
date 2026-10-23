@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Umah Shakti UI/UX Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #caa629; --gold-deep: #8f7414; --ink: #24212a; --body: #4d4a56; --mute: #6f6c78;
+    --mist: #f4f3f0; --line: #e3e2de; --paper: #ffffff;
+    --high: #b4232a; --high-bg: #fbeaea; --med: #9a6100; --med-bg: #fdf3e1; --low: #2f6a4f; --low-bg: #e8f3ed;
+    --fixed: #24577a; --fixed-bg: #e6f0f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mist); color: var(--body); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, h3 { font-family: "Bodoni Moda", Georgia, serif; font-variation-settings: "opsz" 30; color: var(--ink); font-weight: 500; margin: 0; }
+  a { color: var(--gold-deep); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  header.top { background: #16130f; color: #fff; padding: 40px 0 32px; }
+  header.top h1 { color: #fff; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; }
+  header.top h1 em { color: var(--gold); }
+  header.top p { color: rgba(255,255,255,.78); max-width: 760px; margin: 12px 0 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; font-size: 13px; color: rgba(255,255,255,.7); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: -22px 0 24px; }
+  .stat { background: var(--paper); border: 1px solid var(--line); padding: 16px 18px; }
+  .stat b { display: block; font-family: "Bodoni Moda", Georgia, serif; font-size: 2rem; line-height: 1; color: var(--ink); }
+  .stat span { font-size: 13px; color: var(--mute); }
+  .stat.high b { color: var(--high); } .stat.med b { color: var(--med); } .stat.low b { color: var(--low); } .stat.fixed b { color: var(--fixed); }
+  section.block { background: var(--paper); border: 1px solid var(--line); padding: 24px; margin-bottom: 20px; }
+  section.block > h2 { font-size: 1.6rem; margin-bottom: 6px; }
+  section.block > p.lead { margin: 0 0 16px; color: var(--mute); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+  .chip { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; min-height: 40px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .issue { border-top: 1px solid var(--line); padding: 20px 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+  .issue:first-of-type { border-top: 0; }
+  .issue h3 { font-size: 1.3rem; line-height: 1.25; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .tag { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--mist); color: var(--body); }
+  .sev-high { background: var(--high-bg); color: var(--high); font-weight: 600; }
+  .sev-medium { background: var(--med-bg); color: var(--med); font-weight: 600; }
+  .sev-low { background: var(--low-bg); color: var(--low); font-weight: 600; }
+  .sev-fixed { background: var(--fixed-bg); color: var(--fixed); font-weight: 600; }
+  .issue dl { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; }
+  .issue dt { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); padding-top: 3px; }
+  .issue dd { margin: 0; }
+  .shots { display: grid; gap: 8px; align-content: start; }
+  .shots a { display: block; border: 1px solid var(--line); }
+  .shots img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+  .shots a.tall img { aspect-ratio: 9/14; }
+  .shots small { color: var(--mute); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bad { color: var(--high); font-weight: 600; } .ok { color: var(--low); font-weight: 600; }
+  .scroll-x { overflow-x: auto; }
+  .note { font-size: 13px; color: var(--mute); }
+  footer.end { padding: 24px 0 48px; font-size: 13px; color: var(--mute); }
+  @media (max-width: 760px) {
+    .issue { grid-template-columns: 1fr; }
+    .issue dl { grid-template-columns: 1fr; gap: 2px; }
+    .issue dt { padding-top: 8px; }
+    section.block { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Umah Shakti — <em>UI &amp; UX audit</em></h1>
+    <p>Full review of the single-page redesign: alignment, spacing, image quality, congestion, readability, interaction and accessibility, at desktop and mobile sizes. Every finding below was reproduced in a real browser with the agent-browser CLI (Vercel Labs) and comes with a screenshot.</p>
+    <div class="meta-row">
+      <span>Date: 23 Oct 2026</span>
+      <span>Build: Next.js 16.4 production build (localhost:3123)</span>
+      <span>Viewports: 1440×900, 1366×768, 1920×970/1080, 390×844</span>
+      <span>Tool: agent-browser 0.38.2 + in-page checks</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <section class="block">
+    <h2>Findings</h2>
+    <p class="lead">Ranked by severity. High = hurts most visitors or blocks a group of users; Medium = noticeable problem with a workaround; Low = polish. Each finding now shows how it was resolved; the screenshots show the state before the fixes.</p>
+    <div class="filters" role="group" aria-label="Filter findings">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="high" aria-pressed="false">High</button>
+      <button class="chip" data-f="medium" aria-pressed="false">Medium</button>
+      <button class="chip" data-f="low" aria-pressed="false">Low</button>
+      <button class="chip" data-f="Images" aria-pressed="false">Images</button>
+      <button class="chip" data-f="Alignment &amp; spacing" aria-pressed="false">Alignment &amp; spacing</button>
+      <button class="chip" data-f="Readability" aria-pressed="false">Readability</button>
+      <button class="chip" data-f="Accessibility" aria-pressed="false">Accessibility</button>
+      <button class="chip" data-f="UX" aria-pressed="false">UX</button>
+      <button class="chip" data-f="Mobile" aria-pressed="false">Mobile</button>
+    </div>
+    <div id="issues"></div>
+  </section>
+
+  <section class="block">
+    <h2>Measured: images shown larger than their source</h2>
+    <p class="lead">Scale = displayed size ÷ source size (object-fit: cover). Above 1.0× the photo is stretched on every screen; above ~0.5× it looks soft on 2×–3× phone and laptop screens.</p>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Image</th><th>Source</th><th>Where</th><th>Desktop</th><th>Mobile</th></tr></thead>
+      <tbody>
+        <tr><td>penglipuran-1.jpg</td><td class="num">1024×576</td><td>Umah · Shakti background</td><td class="num bad">1.45×</td><td class="num bad">1.66×</td></tr>
+        <tr><td>acupressure-wooden-umah-shakti.jpg</td><td class="num">360×203</td><td>Private · Acupressure tile</td><td class="num bad">1.54×</td><td class="num bad">1.18×</td></tr>
+        <tr><td>our-shala.jpg</td><td class="num">1280×720</td><td>Shala · video poster</td><td class="num bad">1.37×</td><td class="num">0.79×</td></tr>
+        <tr><td>beginner-yoga-sanur.jpg</td><td class="num">1600×1066</td><td>Hero</td><td class="num bad">1.04×</td><td class="num">0.86×</td></tr>
+        <tr><td>yoga-studio.jpg / kantin.jpg / accessories.jpg</td><td class="num">300 px wide</td><td>Shala · Explore tiles</td><td class="num">0.9–1.05×</td><td class="num">0.75×</td></tr>
+        <tr><td>umahshakti-lilik / devi / via.jpg</td><td class="num">320×224</td><td>Story · teacher portraits</td><td class="num">0.6×</td><td class="num">0.87×</td></tr>
+        <tr><td>4.jpg</td><td class="num">1000×670</td><td>Private · hero tile</td><td class="num">0.95×</td><td class="num">0.62×</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <h2>Measured: contrast, text size and tap targets</h2>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Check</th><th>Result</th><th>Examples</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr><td>White on brand gold (#caa629)</td><td class="num bad">2.33 : 1</td><td>Book a class, See the schedule, Reserve a mat, Ask us, gold tiles</td><td class="num">4.5 : 1 (small) / 3 : 1 (large)</td></tr>
+        <tr><td>Deep gold on white, 14 px</td><td class="num bad">3.52 : 1</td><td>Schedule times, Today card times</td><td class="num">4.5 : 1</td></tr>
+        <tr><td>Grey on #f0f0f0, 14 px</td><td class="num bad">3.73 : 1</td><td>Teacher names in Today card</td><td class="num">4.5 : 1</td></tr>
+        <tr><td>Grey labels on white, 12 px</td><td class="num">4.25 : 1</td><td>IDR per class, Weekly classes, contact labels</td><td class="num">4.5 : 1</td></tr>
+        <tr><td>Text under 12.5 px</td><td class="num bad">39 (desktop) · 29 (mobile)</td><td>Uppercase letter-spaced labels, price chips, quote author, hero facts line</td><td class="num">≥ 13–14 px</td></tr>
+        <tr><td>Mobile tap targets under 40 px tall</td><td class="num bad">18</td><td>Footer menu (27 px), contact links (27 px), Full week (23 px), Back to top (20 px)</td><td class="num">≥ 44 px</td></tr>
+        <tr><td>Horizontal overflow</td><td class="num ok">0 px</td><td>Desktop and mobile</td><td class="num">0</td></tr>
+        <tr><td>Images missing alt</td><td class="num ok">0</td><td>Decorative images use alt=""</td><td class="num">0</td></tr>
+        <tr><td>Console errors / failed requests</td><td class="num ok">0</td><td>Load, navigation, video, form</td><td class="num">0</td></tr>
+        <tr><td>Menu links landing exactly on their section</td><td class="num ok">45 / 45</td><td>5 screen sizes × 9 links</td><td class="num">all</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <h2>Optimized for Vercel <span class="tag sev-fixed">Done</span></h2>
+    <p class="lead">What was changed so deployments stay small and the image cache stays lean.</p>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Change</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Removed 21 images downloaded from the old site but never placed (moved to a local backup, not deleted)</td><td class="num">74 files · 11 MB</td><td class="num">57 files (5 reused to replace duplicates)</td></tr>
+        <tr><td>Resized photos to ≤ 1920 px and re-encoded (mozjpeg q78, progressive, metadata stripped); small originals under 60 KB kept untouched</td><td class="num">8.2 MB</td><td class="num">5.6 MB</td></tr>
+        <tr><td>Optimized SVGs with svgo (viewBox preserved): logos, mandala, temple skyline</td><td class="num">173 KB</td><td class="num">89 KB</td></tr>
+        <tr><td>Next image config: WebP only, 5 device widths + 4 icon widths, one quality, 31-day cache</td><td class="num">8 + 8 widths, default TTL</td><td class="num">fewer generated variants</td></tr>
+        <tr><td><code>.vercelignore</code> excludes this audit folder and docs from uploads</td><td class="num">—</td><td class="num">audit (3.1 MB) not uploaded</td></tr>
+        <tr><td><strong>Total project upload</strong> (excl. node_modules, .next, .git)</td><td class="num"><strong>≈ 11.5 MB</strong></td><td class="num"><strong>7.0 MB</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Visual check after recompression: no visible difference at 1920×970. Navigation regression test still passes 45/45.</p>
+  </section>
+</main>
+
+<footer class="end wrap">Screenshots are in <code>audit/shots/</code> next to this file. Click any thumbnail to open it full size.</footer>
+
+<script>
+const ISSUES = [
+  { sev: "high", cat: ["Images"], title: "Blurry, upscaled photos in four prominent places",
+    where: "Umah · Shakti background, Shala video poster, Acupressure tile, Hero", vp: "Desktop + mobile",
+    what: "Four photos are displayed larger than their source files: the village background at 1.45× (1.66× on phones), the shala poster at 1.37×, the acupressure photo at 1.54×. The hero photo is 1.04× and is itself motion-blurred, so the first screen of the site looks soft.",
+    why: "Soft photos read as low quality on a premium-styled site, and the hero is the first impression.",
+    fix: "Get original high-resolution photos (≥ 2400 px wide) from the studio for these four spots. Until then, show the acupressure photo in a smaller tile and use a sharper class photo for the hero.",
+    shots: ["d-meaning", "d-shala", "d-private", "d-hero"] },
+  { sev: "high", cat: ["Accessibility", "UX"], title: "Video window does not take keyboard focus; the Close control is tiny",
+    where: "Shala · “One minute with us”", vp: "All",
+    what: "After opening the video, focus stays on the play button behind the overlay, so keyboard and screen-reader users can't reach the video or Close. Tab also keeps moving through the page underneath. Close is 12 px uppercase text in the corner.",
+    why: "Keyboard users get stuck behind a full-screen overlay; on phones the close target is hard to hit.",
+    fix: "Use a native <dialog> (or a focus trap): move focus to Close on open, keep Tab inside, return focus to the play button on close. Make Close a 44×44 px button.",
+    shots: ["d-video-modal"] },
+  { sev: "high", cat: ["Readability", "Accessibility"], title: "White text on brand gold is hard to read (2.33 : 1)",
+    where: "All gold buttons and gold tiles", vp: "All",
+    what: "Every primary button (Book a class, See the schedule, Reserve a mat, Ask us, Ask for the next intake) and both gold tiles (“Not sure where to begin?”, “Bring your friends”) use white text on #caa629. The contrast is 2.33 : 1.",
+    why: "These are the site's main calls to action. The text fails WCAG AA and fades in bright light on phones.",
+    fix: "Keep the gold fill and switch the text to the site's ink colour (#24212a ≈ 7 : 1). Or keep white text on a deeper gold (≈ #8f7414).",
+    shots: ["d-schedule", "d-private"] },
+  { sev: "medium", cat: ["Readability"], title: "Too much 12 px text",
+    where: "Price chips, stat labels, contact labels, quote author, hero facts line, Today card links", vp: "Desktop 39 · Mobile 29 elements",
+    what: "The uppercase, widely letter-spaced label style is set at 12 px across the site. With Bodoni's thin strokes it becomes faint and hard to scan, especially on phones.",
+    why: "Prices, days and labels carry real information; making them hardest to read works against booking.",
+    fix: "Raise the label style to 13–14 px and reduce letter-spacing from 0.22 em to about 0.14 em. Show prices at body size.",
+    shots: ["d-classes", "m-classes"] },
+  { sev: "medium", cat: ["Readability"], title: "Secondary text below the AA contrast line",
+    where: "Schedule times, Today card, teacher roles", vp: "All",
+    what: "Class times in deep gold are 3.52 : 1 at 14 px. Grey teacher names on the grey Today card are 3.73 : 1. Grey 12 px labels on white are 4.25 : 1.",
+    why: "Times are what people scan the schedule for.",
+    fix: "Use ink at ~70% for names, a darker gold (#8a6f12) for small gold text, and keep the brighter gold for large type only.",
+    shots: ["d-schedule"] },
+  { sev: "medium", cat: ["Mobile", "Accessibility"], title: "Small tap targets on mobile",
+    where: "Footer menu, contact links, “Full week”, “Directions”, “Back to top”, logo", vp: "390×844",
+    what: "18 links are shorter than 40 px: footer links and contact links are 27 px tall, “Full week” and “Directions” 23 px, “Back to top” 20 px.",
+    why: "Easy to mis-tap, especially the stacked footer links.",
+    fix: "Give these links at least 44 px of tap height (vertical padding), keeping the visual text size.",
+    shots: ["m-footer", "m-contact"] },
+  { sev: "medium", cat: ["Alignment & spacing"], title: "Classes section breaks the left edge on wide screens",
+    where: "Classes · “Find your practice”", vp: "1920 px wide",
+    what: "Every section aligns to a centred 1360 px column, except the Classes gallery, which starts 40 px from the screen edge. At 1920 px its heading sits about 280 px left of the logo and of every other heading.",
+    why: "The page's strongest vertical line jumps out and back in.",
+    fix: "Start the gallery's first panel on the same column: left padding of max((100vw − 1360px) / 2 + 40px, 40px). Let the cards still run off the right edge.",
+    shots: ["w-classes-1920", "w-story-1920"] },
+  { sev: "medium", cat: ["Alignment & spacing"], title: "Mixed alignment in the Umah · Shakti section",
+    where: "Umah · Shakti", vp: "Desktop",
+    what: "The two words and their definitions are left-aligned in columns, but the closing sentence below is centred across both columns.",
+    why: "Two alignment axes in one block look accidental.",
+    fix: "Left-align the closing line under the left column, or centre the whole block (words included).",
+    shots: ["d-meaning"] },
+  { sev: "medium", cat: ["Alignment & spacing", "Readability"], title: "Schedule grid feels empty yet hard to read",
+    where: "Schedule (desktop)", vp: "Desktop",
+    what: "Cells stretch to 150–250 px tall to fill the screen, but each holds 14–17 px text. Class names break mid-name (“Ashtanga LED / Class”, “Morning Yin / Yang”, “Vinyasa All / Level”), so rows are ragged. The “A quiet evening” cell reads as filler.",
+    why: "Lots of dead space with tiny content. The grid fills the screen but doesn't communicate more.",
+    fix: "Increase class names to ~20 px and times to 15–16 px, and align content to the top of each cell. Use a thin class photo or the price to fill the cell, or let the grid stay compact.",
+    shots: ["d-schedule"] },
+  { sev: "medium", cat: ["Alignment & spacing"], title: "“Every private session” tile is unbalanced",
+    where: "Private · bento grid", vp: "Desktop",
+    what: "The title sits at the top and a short list of four small grey lines sits at the bottom, leaving a large empty middle next to three photo tiles.",
+    why: "Reads as an unfinished tile in an otherwise dense grid.",
+    fix: "Centre the content vertically and set the list at body size. Or add the duration and price (90 min · from IDR 600.000) to give it weight.",
+    shots: ["d-private"] },
+  { sev: "medium", cat: ["Accessibility"], title: "Main heading is read as “UmahShakti”",
+    where: "Hero", vp: "All",
+    what: "Each letter of the hero title is a separate span for the animation, and the two words are blocks without a space. Screen readers and the accessibility tree read the H1 as “UmahShakti”.",
+    why: "Wrong name for the most important heading, for assistive technology and for crawlers.",
+    fix: "Add aria-label=\"Umah Shakti\" to the H1 and aria-hidden to the letter spans, or insert a real space between the words.",
+    shots: ["d-hero"] },
+  { sev: "medium", cat: ["Accessibility"], title: "No “Skip to content” link",
+    where: "Header", vp: "All",
+    what: "Keyboard users tab through the logo, six menu links and the booking button on every visit before reaching content.",
+    why: "Standard expectation for keyboard navigation.",
+    fix: "Add a visually hidden “Skip to content” link that appears on focus and targets <main>.",
+    shots: ["d-hero"] },
+  { sev: "medium", cat: ["Mobile", "UX"], title: "Today's day tab is off-screen in the mobile schedule",
+    where: "Schedule (mobile)", vp: "390×844",
+    what: "The day chips scroll sideways. The selected chip (today, e.g. Fri) sits off the right edge, so you can't see which day is showing without swiping the chips.",
+    why: "The list below doesn't say which day it is.",
+    fix: "Scroll the active chip into view on load, or show seven compact chips that fit the width (S M T W T F S).",
+    shots: ["m-schedule"] },
+  { sev: "medium", cat: ["Mobile", "Alignment & spacing"], title: "Story facts row is cramped on phones",
+    where: "Our Story · facts", vp: "390×844",
+    what: "The three facts sit in three narrow columns: “RYS 200” breaks over two lines and the labels wrap to three lines.",
+    why: "Looks congested next to the airy layout around it.",
+    fix: "On phones stack the facts as three rows, or use a 2 + 1 grid.",
+    shots: ["m-story-2"] },
+  { sev: "medium", cat: ["UX"], title: "Subscribe opens the visitor's email app",
+    where: "Footer · newsletter", vp: "All",
+    what: "Pressing “Yeay” opens a pre-filled email (mailto) instead of subscribing. Empty submits show the browser's default bubble, which doesn't match the design. There's no success message.",
+    why: "Unexpected and easy to abandon. Many visitors have no mail app configured.",
+    fix: "Connect a real newsletter service (Mailchimp, Brevo or Resend) with inline success and error states styled like the site.",
+    shots: ["d-subscribe-empty"] },
+  { sev: "medium", cat: ["Accessibility", "UX"], title: "Endless motion without a pause control",
+    where: "Teacher Training photo columns, rotating mandalas", vp: "All",
+    what: "The three photo columns scroll forever and several mandalas spin constantly. Only mouse hover pauses the columns, which doesn't work on touch screens. Reduced-motion settings are respected.",
+    why: "WCAG 2.2.2 asks for a way to pause motion lasting over 5 seconds. Constant movement also competes with the text beside it.",
+    fix: "Add a small pause/play toggle on the mosaic, or stop after one cycle. Slow or remove secondary spinners.",
+    shots: ["d-training"] },
+  { sev: "medium", cat: ["Images"], title: "The same photos repeat across sections",
+    where: "Hero / Beginner Yoga card; Teacher Training photos", vp: "All",
+    what: "The hero photo and the “Beginner Yoga” class card show the same class and people. Teacher-training photos appear in the Ashtanga Inspire card, the Programs preview and the Training mosaic.",
+    why: "Repetition makes the studio look smaller than it is.",
+    fix: "Give each place a distinct photo. Ask the studio for more class photos, and use the training set only in the Training section.",
+    shots: ["d-hero", "d-classes"] },
+  { sev: "low", cat: ["Readability"], title: "Quote looks greyed out on arrival",
+    where: "Quote", vp: "All",
+    what: "The quote's words start at 30% strength and only fill in as you scroll, so on arrival it looks disabled. The author name is 12 px.",
+    why: "First read of the studio's philosophy looks unfinished.",
+    fix: "Start at about 60% and finish the reveal sooner. Set the author at 13–14 px.",
+    shots: ["d-quote"] },
+  { sev: "low", cat: ["Alignment & spacing"], title: "Empty band in the Contact column on tall screens",
+    where: "Contact", vp: "Desktop ≥ 900 px tall",
+    what: "The heading is pinned to the top and the details list to the bottom of the column, leaving a large empty band between them.",
+    why: "Looks like something failed to load.",
+    fix: "Group the heading and details together (top-aligned) and let the map take the height.",
+    shots: ["d-contact"] },
+  { sev: "low", cat: ["Readability"], title: "The “+” in the phone number is almost invisible",
+    where: "Contact · WhatsApp", vp: "All",
+    what: "Bodoni's plus sign is a hairline, so “+62 819 9955 8868” reads as “62 819…”.",
+    why: "Visitors may copy the number without the country code.",
+    fix: "Render the “+” in a heavier weight, or write the number as (+62) 819 9955 8868.",
+    shots: ["d-phone-plus"] },
+  { sev: "low", cat: ["Alignment & spacing"], title: "Gallery's last panel touches the screen edge",
+    where: "Classes · end of horizontal scroll", vp: "Desktop",
+    what: "At the end of the sideways scroll, the gold “Not sure where to begin?” panel ends flush with the right edge, while the gallery starts with a 40 px left margin.",
+    why: "Asymmetric ending.",
+    fix: "End the scroll with the same margin as the start.",
+    shots: ["d-classes-final"] },
+  { sev: "low", cat: ["UX"], title: "Three booking buttons in the first screen",
+    where: "Hero + header", vp: "Desktop",
+    what: "“Book a class” (header) and “Book on WhatsApp” (hero) open the same WhatsApp chat, next to “See the schedule”.",
+    why: "Duplicate actions dilute the primary choice.",
+    fix: "Keep “See the schedule” plus one booking button in the hero, or make the header button scroll to the schedule.",
+    shots: ["d-hero"] },
+  { sev: "low", cat: ["UX"], title: "Header booking button becomes an unlabeled icon on mid-size screens",
+    where: "Header", vp: "1024–1279 px",
+    what: "Between 1024 and 1279 px the “Book a class” button collapses into a round WhatsApp icon with no text.",
+    why: "The main conversion action loses its label on many laptops and tablets in landscape.",
+    fix: "Keep a short text button (“Book”) at those widths, or shorten the menu labels.",
+    shots: ["d-hero"] },
+  { sev: "low", cat: ["Mobile", "UX"], title: "Programs preview photo never changes on phones",
+    where: "Retreats & immersions (mobile)", vp: "390×844",
+    what: "The preview photo changes on mouse hover. Phones have no hover, so it always shows the first program, captioned “25 days · At our shala”, which looks unrelated to whatever you tap.",
+    why: "A confusing static image above the list.",
+    fix: "On phones hide the preview, or show a small thumbnail in each row.",
+    shots: ["m-programs"] },
+  { sev: "low", cat: ["Mobile", "Alignment & spacing"], title: "Hero buttons stack at different widths on phones",
+    where: "Hero (mobile)", vp: "390×844",
+    what: "“See the schedule” and “Book on WhatsApp” stack left-aligned at their natural widths, so their right edges don't line up.",
+    why: "Ragged edge in the most visible spot.",
+    fix: "Make both buttons full width (or equal width) when stacked.",
+    shots: ["m-hero"] },
+];
+
+
+// Resolution of each finding (same order as ISSUES).
+const STATUS = [
+  ["partial", "Hero no longer enlarged past its resolution; acupressure 1.54× → 1.11×; shala poster 1.37× → 1.26×; teacher portraits and Sandy's photo replaced with full-size originals. The village background (1.46×) and the 300 px Explore tiles still need larger originals from the studio."],
+  ["fixed", "Dialog renders at the page root, the rest of the page is inert while open, focus moves to Close, Tab wraps inside, focus returns to the play button. Close is a 44 px button. Note: Escape can't be caught while focus is inside the YouTube player (browser security); Close works."],
+  ["fixed", "Gold buttons, gold tiles, the selected day chip and gold icon buttons now use ink text/icons on the same gold (≈ 7 : 1)."],
+  ["fixed", "Label style raised to 13 px with 0.16 em tracking; IDR prefixes 14 px. Text under 12.5 px: 40 → 0 (decorative ring text now 13.5 px)."],
+  ["fixed", "Small gold text on light backgrounds uses #86690f (≥ 4.5 : 1); grey darkened to #6c6977. Measured failures: desktop 68 → 1 (false positive on the hero photo), mobile 25 → 0."],
+  ["fixed", "All 20 small links now have a 44 px tap area via an invisible hit zone; their look and spacing are unchanged."],
+  ["fixed", "Gallery starts on the same 1360 px column as every other section on wide screens."],
+  ["fixed", "Closing sentence left-aligned with the two columns."],
+  ["fixed", "Larger times, names (balanced wrapping) and teachers; each cell now also shows the class price; filler reads “No evening class”."],
+  ["fixed", "Tile content centred vertically; list set at body size in ink."],
+  ["fixed", "Screen readers now read “Umah Shakti”; the animated letters are hidden from assistive tech."],
+  ["fixed", "“Skip to content” is the first tab stop; every in-page link now also moves keyboard focus to its section."],
+  ["fixed", "The selected day chip scrolls into view (only the chip row moves, never the page)."],
+  ["fixed", "On phones the facts are three clean rows; tablet and desktop unchanged."],
+  ["fixed", "Form posts to /api/subscribe with styled inline validation and success/error messages. Set NEWSLETTER_WEBHOOK_URL on Vercel to connect a mailing service; until then it says sign-ups open soon and offers an email link."],
+  ["fixed", "Pause/play button on the photo columns (works on touch); hover-pause and reduced-motion still respected."],
+  ["fixed", "Beginner Yoga, Gentle Flow and Vinyasa All Level cards, two programs and two mosaic photos now each use a photo shown nowhere else. The new Beginner Yoga photo is slightly enlarged (1.07×)."],
+  ["fixed", "Quote starts at 60% and completes sooner."],
+  ["fixed", "Heading and details now sit together at the top; the map fills the column."],
+  ["fixed", "The “+” is set in a heavier weight in Contact and the mobile menu."],
+  ["fixed", "Gallery now ends with the same margin it starts with."],
+  ["fixed", "Header “Book a class” now goes to the schedule (pick a class, then reserve); the hero keeps one WhatsApp button."],
+  ["fixed", "From 1024–1279 px the header shows a “Book” text button instead of an unlabeled icon."],
+  ["fixed", "Preview caption now names the program shown, so it reads as a featured program on phones."],
+  ["fixed", "Hero buttons are equal full-width buttons when stacked on phones."],
+];
+ISSUES.forEach((i, n) => { [i.status, i.resolution] = STATUS[n]; });
+
+const SEV = ["high", "medium", "low"];
+const label = { high: "High", medium: "Medium", low: "Low" };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const counts = SEV.map((s) => ISSUES.filter((i) => i.sev === s).length);
+document.getElementById("stats").innerHTML = `
+  <div class="stat"><b>${ISSUES.length}</b><span>Issues found</span></div>
+  <div class="stat high"><b>${counts[0]}</b><span>High</span></div>
+  <div class="stat med"><b>${counts[1]}</b><span>Medium</span></div>
+  <div class="stat low"><b>${counts[2]}</b><span>Low</span></div>
+  <div class="stat fixed"><b>${ISSUES.filter((i) => i.status === "fixed").length}</b><span>Fixed</span></div>
+  <div class="stat med"><b>${ISSUES.filter((i) => i.status !== "fixed").length}</b><span>Partly fixed</span></div>
+  <div class="stat fixed"><b>7.0 MB</b><span>Deploy size (was ≈ 11.5 MB)</span></div>`;
+
+const list = document.getElementById("issues");
+list.innerHTML = ISSUES.map((i, n) => `
+  <article class="issue" data-sev="${i.sev}" data-cat="${esc(i.cat.join("|"))}">
+    <div>
+      <h3>${n + 1}. ${esc(i.title)}</h3>
+      <div class="tags">
+        <span class="tag sev-${i.sev}">${label[i.sev]}</span>
+        <span class="tag ${i.status === "fixed" ? "sev-fixed" : "sev-medium"}">${i.status === "fixed" ? "Fixed" : "Partly fixed"}</span>
+        ${i.cat.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}
+        <span class="tag">${esc(i.vp)}</span>
+      </div>
+      <dl>
+        <dt>Where</dt><dd>${esc(i.where)}</dd>
+        <dt>Problem</dt><dd>${esc(i.what)}</dd>
+        <dt>Impact</dt><dd>${esc(i.why)}</dd>
+        <dt>Fix</dt><dd>${esc(i.fix)}</dd>
+        <dt>Resolution</dt><dd><strong>${esc(i.resolution)}</strong></dd>
+      </dl>
+    </div>
+    <div class="shots">
+      ${i.shots.map((s) => `<a href="shots/${s}.jpg" target="_blank" class="${s.startsWith("m-") ? "tall" : ""}"><img src="shots/${s}.jpg" alt="Screenshot: ${esc(s)}" loading="lazy"></a>`).join("")}
+      <small>${i.shots.map((s) => s + ".jpg").join(" · ")}</small>
+    </div>
+  </article>`).join("");
+
+document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+  const f = chip.dataset.f;
+  list.querySelectorAll(".issue").forEach((el) => {
+    const show = f === "all" || el.dataset.sev === f || el.dataset.cat.split("|").includes(f);
+    el.hidden = !show;
+  });
+}));
+</script>
+</body>
+</html>

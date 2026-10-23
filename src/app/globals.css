@@ -1,26 +1,263 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-gold: #caa629;
+  --color-gold-soft: #d2b038;
+  --color-gold-pale: #f7f1dc;
+  /* Deeper gold for text on white/grey, where the brand gold is too faint to read. */
+  --color-gold-deep: #a5851a;
+  /* Darkest gold, for small gold text on white/grey (>= 4.5:1). */
+  --color-gold-ink: #86690f;
+  --color-ink: #24212a;
+  --color-body: #5f5c68;
+  --color-mute: #6c6977;
+  --color-mist: #f0f0f0;
+  --color-line: #e3e2de;
+  --color-night: #16130f;
+  --color-night-2: #201c16;
+
+  --font-serif: var(--font-bodoni), "Bodoni 72", "Didot", Georgia, serif;
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: #fff;
+  color: var(--color-body);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/*
+ * Legibility. Left on auto, Bodoni picks its "display" optical size at large
+ * sizes, whose hairlines all but vanish (worse over photos). A mid optical size
+ * keeps the logo's character with strokes that stay visible.
+ */
+h1,
+h2,
+h3,
+blockquote,
+dt,
+.display {
+  font-variation-settings: "opsz" 30;
+}
+
+/* Headings on dark or photo backgrounds get a touch more weight. */
+[data-nav="dark"] :is(h2, h3),
+.surface-dark :is(h2, h3) {
+  font-weight: 500;
+}
+
+/* Gold text sitting on white or grey uses the deeper gold... */
+:is([data-nav="light"], [data-nav="mist"]) :is(.text-gold, .link-gold):not(.surface-dark *) {
+  color: var(--color-gold-deep);
+}
+/* ...and small gold text there uses the darkest gold so it stays readable. */
+:is([data-nav="light"], [data-nav="mist"]) :is(.text-xs, .text-sm, .text-base, .text-lg, .meta, .link-gold).text-gold:not(.surface-dark *),
+:is([data-nav="light"], [data-nav="mist"]) .link-gold:not(.surface-dark *) {
+  color: var(--color-gold-ink);
+}
+
+/* Gives a small text link a 44px-tall tap area without changing its look or layout. */
+.tap {
+  position: relative;
+}
+.tap::before {
+  content: "";
+  position: absolute;
+  inset: 50% -4px auto;
+  height: max(100%, 44px);
+  transform: translateY(-50%);
+}
+
+/* Text placed directly on a photo. */
+.over-photo {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Sections receive focus programmatically when navigated to; no ring on the whole block. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: #fff;
+}
+
+/* Fixed nav height. Every linked section reserves this at its top, so the
+   bar only ever sits on that section's own (same-colour) padding. */
+:root {
+  --nav-h: 4rem;
+}
+@media (width >= 64rem) {
+  :root {
+    --nav-h: 4.75rem;
+  }
+}
+
+/* Desktop screens tall enough for a linked section to fit exactly one viewport. */
+@custom-variant fit (@media (width >= 64rem) and (height >= 45rem));
+
+/* Contact + footer share the last screen: the footer has a fixed height and
+   Contact takes the rest. */
+@media (width >= 64rem) and (height >= 45rem) {
+  :root {
+    --footer-h: clamp(17.5rem, 34vh, 22rem);
+  }
+}
+
+/* One type size for menu links, shared by the header and the footer. */
+@utility navtype {
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+  @media (width >= 80rem) {
+    font-size: 1.125rem;
+  }
+}
+
+@utility sec {
+  padding-top: calc(var(--nav-h) + clamp(1.25rem, 3.5vh, 2.5rem));
+  padding-bottom: clamp(2rem, 5vh, 3.25rem);
+}
+
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1360px;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility meta {
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@utility tnum {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 999px;
+    padding: 0.95rem 1.9rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.4s var(--ease-silk),
+      color 0.4s var(--ease-silk),
+      border-color 0.4s var(--ease-silk),
+      transform 0.4s var(--ease-silk);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  /* Ink on gold reads at ~7:1; white on this gold was only 2.3:1. */
+  .btn-gold {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  .btn-gold:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-line {
+    border: 1px solid currentColor;
+  }
+  .btn-line:hover {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+  .link-gold {
+    color: var(--color-gold);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s var(--ease-silk);
+  }
+  .link-gold:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* Slow drift on the hero photo, carried over from the original banner. */
+@keyframes drift {
+  /* Kept small so the photo is never enlarged past its real resolution. */
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(-1%, -0.6%, 0);
+  }
+}
+.drift {
+  animation: drift 28s ease-in-out infinite alternate;
+}
+
+/* Endless vertical photo columns (teacher training mosaic). */
+@keyframes marquee-y {
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+.marquee-y {
+  animation: marquee-y var(--dur, 48s) linear infinite;
+}
+.marquee-y.reverse {
+  animation-direction: reverse;
+}
+.marquee-y:hover,
+[data-paused="true"] .marquee-y {
+  animation-play-state: paused;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 80s linear infinite;
+}
+.spin-mid {
+  animation: spin-slow 22s linear infinite;
+}
+
+/* Gold-tinted Balinese temple skyline from the original site. */
+.skyline {
+  background: var(--color-gold);
+  mask: url(/images/doodle-bali.svg) bottom center / auto 100% repeat-x;
+  -webkit-mask: url(/images/doodle-bali.svg) bottom center / auto 100% repeat-x;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .spin-slow,
+  .spin-mid,
+  .marquee-y {
+    animation: none;
+  }
 }

@@ -1,0 +1,4 @@
+# Local-only material: keep it out of Vercel uploads.
+/audit
+/README.md
+/AGENTS.md
